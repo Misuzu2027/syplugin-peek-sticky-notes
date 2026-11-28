@@ -1,0 +1,21 @@
+# Generated files
+/node_modules/
+/dev/
+/dist/
+/package.zip
+*.tsbuildinfo
+
+# Local designs, QA fixtures, and workstation scripts
+/demo/
+/local/
+/AGENTS.md
+/scripts/local/
+/scripts/link-config.json
+/--no-sandbox
+*.log
+
+# Editor and OS files
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db

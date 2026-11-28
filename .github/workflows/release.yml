@@ -1,0 +1,54 @@
+name: Publish plugin release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the tagged source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Validate the release tag
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+
+          for (const file of ['package.json', 'plugin.json']) {
+            const { version } = JSON.parse(readFileSync(file, 'utf8'));
+            if (`v${version}` !== process.env.GITHUB_REF_NAME) {
+              throw new Error(`Tag ${process.env.GITHUB_REF_NAME} must match ${file} version ${version}`);
+            }
+          }
+          NODE
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the plugin
+        run: pnpm build
+
+      - name: Publish package.zip
+        uses: ncipollo/release-action@v1
+        with:
+          allowUpdates: true
+          artifactErrorsFailBuild: true
+          artifacts: package.zip
+          generateReleaseNotes: true
+          makeLatest: 'true'

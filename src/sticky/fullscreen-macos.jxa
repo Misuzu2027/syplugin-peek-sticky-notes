@@ -1,0 +1,66 @@
+ObjC.import("AppKit");
+ObjC.import("CoreGraphics");
+
+function bounds(rect) {
+    return [rect.origin.x, rect.origin.y, rect.size.width, rect.size.height];
+}
+
+function covers(frame, screen) {
+    return frame[0] <= screen[0] + 1 && frame[1] <= screen[1] + 1
+        && frame[0] + frame[2] >= screen[0] + screen[2] - 1
+        && frame[1] + frame[3] >= screen[1] + screen[3] - 1;
+}
+
+function snapshot() {
+    var screens = $.NSScreen.screens;
+    if (!screens.count) return null;
+    var primaryHeight = screens.objectAtIndex(0).frame.size.height;
+    var windowsRef = $.CGWindowListCopyWindowInfo(
+        $.kCGWindowListOptionOnScreenOnly | $.kCGWindowListExcludeDesktopElements, $.kCGNullWindowID);
+    var windows;
+    try {
+        windows = ObjC.deepUnwrap(ObjC.castRefToObject(windowsRef));
+    } finally {
+        $.CFRelease(windowsRef);
+    }
+    if (!Array.isArray(windows) || windows.some(function (win) { return !win || !win.kCGWindowBounds; })) return null;
+
+    // Core Graphics reports the frontmost items first, in desktop coordinates.
+    var coversScreen = windows.filter(function (win) {
+        return win.kCGWindowLayer === 0 && win.kCGWindowAlpha > 0;
+    }).map(function (win) {
+        var rect = win.kCGWindowBounds;
+        return [rect.X, rect.Y, rect.Width, rect.Height];
+    });
+
+    var result = [];
+    for (var i = 0; i < screens.count; i++) {
+        var screen = screens.objectAtIndex(i);
+        var displayId = screen.deviceDescription.objectForKey($("NSScreenNumber")).unsignedIntValue;
+        var display = bounds($.CGDisplayBounds(displayId));
+        var workArea = bounds(screen.visibleFrame);
+        workArea[1] = primaryHeight - workArea[1] - workArea[3];
+        var cover = coversScreen.find(function (frame) { return covers(frame, workArea); });
+        result.push(display.concat(Boolean(cover && covers(cover, display))));
+    }
+    return result;
+}
+
+var output = $.NSFileHandle.fileHandleWithStandardOutput;
+var previous, lastOutput = 0;
+while (true) {
+    var pool = $.NSAutoreleasePool.alloc.init;
+    var value;
+    try {
+        value = JSON.stringify(snapshot());
+        var now = Date.now();
+        if (value !== previous || now - lastOutput >= 800) {
+            output.writeData($(value + "\n").dataUsingEncoding($.NSUTF8StringEncoding));
+            previous = value;
+            lastOutput = now;
+        }
+    } finally {
+        pool.drain;
+    }
+    $.NSThread.sleepForTimeInterval(0.15);
+}

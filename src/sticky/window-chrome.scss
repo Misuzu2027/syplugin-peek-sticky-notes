@@ -1,0 +1,54 @@
+@use "sass:list";
+@use "./palette" as *;
+
+html[data-sn-sticky-window-active] {
+    @each $name, $colors in $sticky-palette {
+        &[data-sn-sticky-window-colors~="#{$name}"] {
+            --sticky-window-background: #{list.nth($colors, 1)};
+            &[data-theme-mode="dark"] { --sticky-window-background: #{list.nth($colors, 2)}; }
+        }
+    }
+
+    // 只重置当前便签外层容器的装饰，保留思源菜单和对话框的层级。
+    &, > body.body--window, [data-sn-sticky-window-frame], #layouts [data-sn-sticky-window-tab]:not(.fn__none) {
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        outline: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        background: var(--sticky-window-background, var(--b3-theme-background, Canvas)) !important;
+    }
+
+    > body.body--window {
+        --b3-layout-space: 0px;
+        --b3-layout-space-margin: 0px;
+        #toolbar, #status, .layout-tab-bar, .layout-tab-bar--readonly, .toolbar__window-drag, .toolbar__window [data-window-topbar-entry] { display: none !important; }
+        &[data-sn-sticky-window-controls] {
+            --sn-note-caption-button-width: 32px;
+            --sn-note-dom-caption-width: calc(3 * var(--sn-note-caption-button-width));
+            --sn-note-dom-caption-height: var(--b3-ui-panel-height, 42px);
+            .toolbar__window > :is(#minWindow, #maxWindow, #restoreWindow, #closeWindow) {
+                box-sizing: border-box;
+                flex: 0 0 var(--sn-note-caption-button-width);
+                width: var(--sn-note-caption-button-width);
+                padding-inline: 0;
+                justify-content: center;
+            }
+        }
+        &.body--mac .sn-sticky__caption { padding-left: 80px; padding-right: 8px; }
+    }
+
+    #layouts [data-sn-sticky-window-tab]:not(.fn__none) {
+        // 页签以视口为准，避免宿主布局及主题的尺寸约束露出边缘。
+        position: fixed !important;
+        inset: 0 !important;
+        width: auto !important;
+        height: auto !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        max-width: none !important;
+        max-height: none !important;
+    }
+}

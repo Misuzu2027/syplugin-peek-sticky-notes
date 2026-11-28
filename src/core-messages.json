@@ -1,0 +1,26 @@
+{
+    "zh-CN": {
+        "sticky.manager": "贴贴便签",
+        "stickyManager": "贴贴便签",
+        "sticky.saveLocation": "新便签保存位置",
+        "sticky.defaults": "本机设置",
+        "sticky.defaultPin": "新桌面便签始终置顶",
+        "sticky.defaultRestore": "启动时打开哪些便签",
+        "sticky.policy.all": "上次退出时打开的便签",
+        "sticky.policy.pinned": "上次退出时置顶的桌面便签",
+        "sticky.policy.none": "不自动恢复",
+        "sticky.localDefaultsHint": "更改会自动保存在这台设备上。"
+    },
+    "en": {
+        "sticky.manager": "Peek Sticky Notes",
+        "stickyManager": "Peek Sticky Notes",
+        "sticky.saveLocation": "Save new notes to",
+        "sticky.defaults": "Device settings",
+        "sticky.defaultPin": "Keep new desktop notes on top",
+        "sticky.defaultRestore": "Notes to open on startup",
+        "sticky.policy.all": "Notes open when you quit",
+        "sticky.policy.pinned": "Desktop notes pinned when you quit",
+        "sticky.policy.none": "Do not restore automatically",
+        "sticky.localDefaultsHint": "Changes are saved automatically on this device."
+    }
+}

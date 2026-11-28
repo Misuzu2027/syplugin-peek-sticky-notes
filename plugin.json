@@ -1,0 +1,16 @@
+{
+    "name": "syplugin-peek-sticky-notes",
+    "author": "Misuzu2027",
+    "url": "https://github.com/Misuzu2027/syplugin-peek-sticky-notes",
+    "version": "0.1.0",
+    "minAppVersion": "3.8.6",
+    "backends": ["windows", "linux", "darwin", "docker", "android", "ios", "harmony"],
+    "frontends": ["desktop", "desktop-window", "browser-desktop", "mobile", "browser-mobile"],
+    "displayName": {"default": "Peek Sticky Notes", "zh-CN": "贴贴便签"},
+    "description": {"default": "Keep SiYuan documents within reach as sticky notes you can float, pin, or dock at the screen edge", "zh-CN": "把思源文档贴在手边，支持浮窗编辑、置顶和边缘吸附"},
+    "readme": {"default": "README.md", "zh-CN": "README.zh-CN.md"},
+    "icon": "icon.png",
+    "preview": "preview.jpg",
+    "funding": {"custom": ["https://afdian.com/a/Misuzu2027"]},
+    "keywords": ["sticky notes", "便签", "悬浮", "Protyle", "窗口管理"]
+}
