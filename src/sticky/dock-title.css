@@ -54,8 +54,16 @@
     content:""; position:absolute; pointer-events:none; z-index:-2;
     background:var(--sn-head) center bottom / contain no-repeat;
 }
-[data-companion-art]::before { left:12%; top:0; height:calc(var(--face-top) + 3px); width:43px; }
-[data-companion-art]:is([data-side=top],[data-dock-side=top])::before { top:auto; bottom:0; height:calc(var(--face-bottom) + 3px); }
+[data-companion-art]::before {
+    /* Keep the head within the last 100px of a horizontal tab, beside the tail. */
+    left:max(0px, calc(100% - 100px)); top:0;
+    height:calc(var(--face-top) + 3px); width:min(43px, calc(100% - var(--tail-space)));
+    transform-origin:center bottom;
+}
+[data-companion-art]:is([data-side=top],[data-dock-side=top])::before {
+    top:auto; bottom:0; height:calc(var(--face-bottom) + 3px);
+    transform:scaleY(-1); transform-origin:center;
+}
 [data-companion-art]::after { right:0; top:calc(var(--face-top) + (100% - var(--face-top) - var(--face-bottom)) / 2 - 11px);
     width:24px; height:22px; background-image:var(--sn-tail); transform:rotate(-85deg); }
 .sn-sticky-edge-tab--side[data-companion-art]::before { width:100%; left:0; }
@@ -65,7 +73,7 @@
 }
 @media (prefers-reduced-motion:no-preference) {
     [data-companion-art]::after { animation:sn-partner-wag 3s ease-in-out infinite alternate; }
-    [data-companion-art]:not([data-upright])::before { animation:sn-partner-peek 5s ease-in-out infinite; transform-origin:center bottom; }
+    [data-companion-art]:not([data-upright])::before { animation:sn-partner-peek 5s ease-in-out infinite; }
     @keyframes sn-partner-peek { 0%,78%,88%,100% { scale:1; } 83% { scale:1 .92; } }
     @keyframes sn-partner-wag { from { rotate:-8deg; } to { rotate:9deg; } }
 }

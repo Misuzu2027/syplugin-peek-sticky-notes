@@ -1,6 +1,6 @@
 {
   "name": "syplugin-peek-sticky-notes",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "description": "Keep SiYuan documents within reach as sticky notes you can float, pin, or dock at the screen edge",
   "repository": {
