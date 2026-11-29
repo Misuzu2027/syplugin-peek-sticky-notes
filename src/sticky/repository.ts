@@ -80,18 +80,18 @@ async function readStickyDocument(id: string) {
 }
 /** 编辑文档标签时直接读取文档属性，不把正文 spans 中的标签当成文档标签。 */
 export async function readDocumentTags(id: string): Promise<string[]> {
-    const { attrs } = await readStickyDocument(id);
+    const { attrs } = await readDocument(id);
     return readTags(attrs.tags ?? "");
 }
 export interface DocumentTagPatch { add: readonly string[]; remove?: readonly string[] }
 
 const pendingTagWrites = new Map<string, Promise<unknown>>();
 
-export async function writeDocumentTags(id: string, { add, remove = [] }: DocumentTagPatch) {
+export async function writeDocumentTags(id: string, { add, remove = [] }: DocumentTagPatch, { stickyOnly = false } = {}) {
     if (!isBlockId(id)) throw new StickyNoteUnavailableError(id);
     if (add.some((tag) => /[,\u0000-\u001f\u007f]/.test(tag))) throw new Error(t("sticky.documentTagsInvalid"));
     const apply = async () => {
-        const { attrs } = await readStickyDocument(id);
+        const { attrs } = await (stickyOnly ? readStickyDocument(id) : readDocument(id));
         const current = readTags(attrs.tags ?? "");
         const next = new Set(current);
         for (const tag of remove) next.delete(tag);

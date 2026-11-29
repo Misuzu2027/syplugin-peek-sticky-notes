@@ -108,10 +108,12 @@ describe("ordinary floating documents", () => {
         expect(view.button("sticky.makeSticky")).toBeDefined();
         expect(view.button("sticky.color")).toBeUndefined(); expect(view.button("sticky.rename")).toBeUndefined();
         expect(view.button("sticky.fontSize")).toBeUndefined();
+        view.button("sticky.addTags")!.click();
+        expect(svelteDialog).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ props: expect.objectContaining({ id }) }));
         view.change({ tags: ["待办"] }); await settle();
         const tag = view.target.querySelector(".sn-note__tag")!;
         expect(tag.textContent?.trim()).toBe("待办");
-        expect(tag.closest("button")).toBeNull();
+        expect(tag.closest("button")).toBe(view.button("sticky.editTags"));
         view.openActions();
         for (const key of ["sticky.archive", "sticky.noteMenu.detach", "sticky.deleteDocument"]) expect(view.action(key)).toBeUndefined();
         expect(view.service.makeSticky).not.toHaveBeenCalled(); expect(view.service.update).not.toHaveBeenCalled();

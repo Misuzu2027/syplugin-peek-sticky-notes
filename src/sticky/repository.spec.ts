@@ -314,9 +314,15 @@ describe("sticky document tags", () => {
         await expect(writeDocumentTags("invalid' OR 1=1", { add: ["Work"] })).rejects.toBeInstanceOf(StickyNoteUnavailableError);
         expect(getBlock).not.toHaveBeenCalled(); expect(getBlockAttrs).not.toHaveBeenCalled(); expect(setBlockAttrs).not.toHaveBeenCalled();
     });
-    it.each([{}, { [STICKY_MARK]: "0" }])("does not write document tags when the stable sticky marker is missing: %j", async (attrs) => {
+    it("reads and adds tags on an ordinary document without marking it sticky", async () => {
+        vi.mocked(getBlockAttrs).mockResolvedValue({ tags: "Existing" });
+        await expect(readDocumentTags(parentId)).resolves.toEqual(["Existing"]);
+        await expect(writeDocumentTags(parentId, { add: ["New"] })).resolves.toEqual({ tags: ["Existing", "New"], changed: true });
+        expect(setBlockAttrs).toHaveBeenCalledExactlyOnceWith(parentId, { tags: "Existing,New" });
+    });
+    it.each([{}, { [STICKY_MARK]: "0" }])("a sticky-only batch does not write document tags when the stable sticky marker is missing: %j", async (attrs) => {
         vi.mocked(getBlockAttrs).mockResolvedValue(attrs);
-        await expect(writeDocumentTags(parentId, { add: ["New"] })).rejects.toBeInstanceOf(StickyNoteUnavailableError);
+        await expect(writeDocumentTags(parentId, { add: ["New"] }, { stickyOnly: true })).rejects.toBeInstanceOf(StickyNoteUnavailableError);
         expect(setBlockAttrs).not.toHaveBeenCalled();
     });
     it("updates only the tags attribute and leaves body tags and other document attributes untouched", async () => {

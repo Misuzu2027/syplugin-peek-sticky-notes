@@ -305,7 +305,7 @@ describe("sticky service", () => {
         const result = await service.batchAddTags(["one", "not-sticky", "offline", "one", "two"], ["New", "Another"]);
         expect(result).toEqual({ succeeded: ["one", "two"], failed: [{ id: "not-sticky", error: unavailable }, { id: "offline", error: offline }] });
         const patch = { add: ["New", "Another"] };
-        expect(repository.updateDocumentTags.mock.calls).toEqual([["one", patch], ["not-sticky", patch], ["offline", patch], ["two", patch]]);
+        expect(repository.updateDocumentTags.mock.calls).toEqual(["one", "not-sticky", "offline", "two"].map((id) => [id, patch, { stickyOnly: true }]));
         expect(repository.documentTags).not.toHaveBeenCalled(); expect(repository.attrs).not.toHaveBeenCalled();
         expect(changed).toHaveBeenCalledTimes(1); expect(broadcast).toHaveBeenCalledTimes(1);
     });

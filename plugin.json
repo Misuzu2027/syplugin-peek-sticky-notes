@@ -2,7 +2,7 @@
     "name": "syplugin-peek-sticky-notes",
     "author": "Misuzu2027",
     "url": "https://github.com/Misuzu2027/syplugin-peek-sticky-notes",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "minAppVersion": "3.8.6",
     "backends": ["windows", "linux", "darwin", "docker", "android", "ios", "harmony"],
     "frontends": ["desktop", "desktop-window", "browser-desktop", "mobile", "browser-mobile"],

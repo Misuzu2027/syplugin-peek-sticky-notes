@@ -168,7 +168,7 @@ export class StickyService {
         });
     }
     async batchAddTags(ids: readonly string[], tags: readonly string[]): Promise<StickyBatchResult> {
-        const { succeeded, failed } = await this.batch(ids, async (id) => (await this.repository.updateDocumentTags(id, { add: tags })).changed);
+        const { succeeded, failed } = await this.batch(ids, async (id) => (await this.repository.updateDocumentTags(id, { add: tags }, { stickyOnly: true })).changed);
         return { succeeded, failed };
     }
     batchDetach(ids: readonly string[]) {

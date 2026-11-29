@@ -79,7 +79,6 @@
     const showCreated = $derived(device.stickyInfoDisplay.created && !!created);
     const showUpdated = $derived(device.stickyInfoDisplay.updated && !!note?.updated);
     const tags = $derived(note ? [...new Set([...(note.documentTags ?? []), ...note.tags])] : []);
-    const showTags = $derived(isSticky || tags.length > 0);
     const visibleTools = $derived(device.stickyToolbarDisplay);
     $effect(() => {
         const service = sticky.service, docId = id;
@@ -501,29 +500,21 @@
             </div>
         {:else}<div class="sn-sticky__loading" role="status">{t("common.loading")}</div>{/if}
         <footer class="sn-note__footer">
-            {#if showTags || showUpdated}
-                <div class="sn-note__footer-info">
-                    {#if isSticky}
-                        <button type="button" class="sn-note__control sn-note__tags sn-note__tag-trigger ariaLabel" data-position="north"
-                            aria-label={t(tags.length ? "sticky.editTags" : "sticky.addTags")} aria-haspopup="dialog"
-                            aria-describedby={tags.length ? `${popupId}-tags` : undefined} disabled={busy} onclick={editTags}>
-                            <svg aria-hidden="true"><use href="#iconTags" /></svg>
-                            {#if tags.length}
-                                {@render tagPreview()}
-                            {:else}
-                                <span class="sn-note__tag-add">{t("sticky.addTags")}</span>
-                            {/if}
-                        </button>
-                    {:else if tags.length}
-                        <div class="sn-note__tags" role="group" aria-label={t("sticky.documentTags")}>
-                            {@render tagPreview()}
-                        </div>
+            <div class="sn-note__footer-info">
+                <button type="button" class="sn-note__control sn-note__tags sn-note__tag-trigger ariaLabel" data-position="north"
+                    aria-label={t(tags.length ? "sticky.editTags" : "sticky.addTags")} aria-haspopup="dialog"
+                    aria-describedby={tags.length ? `${popupId}-tags` : undefined} disabled={busy} onclick={editTags}>
+                    <svg aria-hidden="true"><use href="#iconTags" /></svg>
+                    {#if tags.length}
+                        {@render tagPreview()}
+                    {:else}
+                        <span class="sn-note__tag-add">{t("sticky.addTags")}</span>
                     {/if}
-                    {#if showUpdated}
-                        <span class="sn-note__date" data-note-time="updated">{t("sticky.updated")} <time class="ariaLabel" aria-label={formatStickyTime(note.updated, null)} data-position="north">{formatStickyTime(note.updated)}</time></span>
-                    {/if}
-                </div>
-            {/if}
+                </button>
+                {#if showUpdated}
+                    <span class="sn-note__date" data-note-time="updated">{t("sticky.updated")} <time class="ariaLabel" aria-label={formatStickyTime(note.updated, null)} data-position="north">{formatStickyTime(note.updated)}</time></span>
+                {/if}
+            </div>
             <div class="sn-note__footer-row">
                 <button type="button" class="sn-note__path ariaLabel" aria-label={tooltipText(locationText || t("sticky.noteMenu.details"))}
                     data-tooltip-encoding="none" data-position="north" aria-expanded={popup === "details"} onclick={(event) => togglePopup("details", event.currentTarget)}>
@@ -712,7 +703,7 @@
     .sn-note__footer-row, .sn-note__footer-info { grid-column: 1; display: flex; align-items: center; gap: 5px; min-width: 0; }
     .sn-note__tags, .sn-note__tag-preview { display: flex; align-items: center; gap: 3px; min-width: 0; }
     .sn-note__tag-preview { overflow-x: auto; scrollbar-width: thin; }
-    .sn-note__tag-trigger { flex: 0 1 auto; gap: 5px; min-height: 28px; padding: 2px 7px; text-align: start; }
+    .sn-note__tag-trigger { flex: 0 1 auto; gap: 5px; min-height: 28px; padding: 2px 4px; text-align: start; }
     .sn-note__tag {
         display: inline-flex;
         align-items: center;
@@ -738,7 +729,7 @@
         font: inherit; font-size: 12px; cursor: pointer; text-align: start;
     }
     .sn-note__path:hover { background: var(--sticky-paper-hover, var(--sticky-heading-color)); }
-    .sn-note__path svg { width: 12px; height: 12px; }
+    .sn-note__tag-trigger > svg, .sn-note__path svg { width: 12px; height: 12px; }
     .sn-note__date { margin-inline-start: auto; font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .sn-note__switch {
         grid-area: 1 / 2 / span 2; align-self: stretch; justify-content: center;
