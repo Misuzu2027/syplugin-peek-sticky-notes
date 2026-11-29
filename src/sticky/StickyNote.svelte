@@ -47,7 +47,17 @@
     const captionDragWidth = 28;
     const toolbarCompact = $derived(captionWidth > 0 && shortcutsWidth > 0
         && shortcutsWidth + toolbarButtonWidth + captionDragWidth > captionWidth);
-    let note = $state.raw<StickyNote>();
+    type Preference = { color: StickyColor } | { fontSize: number | null } | { managerPinned: boolean };
+    let savedNote = $state.raw<StickyNote>();
+    let pendingPreferences = $state.raw<{ id: string; patch: Preference }[]>([]);
+    let saving = Promise.resolve();
+    // 文档刷新可能先于属性写入返回。保留刷新中的其他字段，按点击顺序叠加待保存的选择。
+    const note = $derived.by(() => {
+        if (!savedNote?.isSticky || !pendingPreferences.length) return savedNote;
+        const visible = { ...savedNote };
+        for (const edit of pendingPreferences) if (edit.id === visible.id) Object.assign(visible, edit.patch);
+        return visible;
+    });
     const isSticky = $derived(note?.isSticky === true);
     let error = $state("");
     let loadError = $state("");
@@ -100,7 +110,7 @@
                 const next = await service.readFloating(docId);
                 if (!alive || current !== generation) return;
                 if (isArchivedSticky(next)) { sticky.windows.close(docId); onClose(); return; }
-                note = next;
+                savedNote = next;
                 const companion = next.isSticky ? next.companion : undefined;
                 if (desktop && previousCompanion !== companion) {
                     sticky.windows.surfaceCompanion(docId, companion);
@@ -188,7 +198,10 @@
     async function run(action: () => Promise<void> | void) {
         if (busy) return;
         busy = true; error = "";
-        try { await action(); } catch (e) { error = readThrownMessage(e, t("sticky.failed")); }
+        try {
+            if (pendingPreferences.length) await saving;
+            await action();
+        } catch (e) { error = readThrownMessage(e, t("sticky.failed")); }
         finally { busy = false; }
     }
     function setEditorFlush(flush?: () => Promise<void>) {
@@ -278,12 +291,23 @@
         const anchor = popupAnchor?.closest(".sn-note__shortcuts[inert]") ? moreMenu?.getAnchor() : popupAnchor;
         anchor?.focus({ preventScroll: true });
     }
-    async function setAppearance(patch: { color: StickyColor } | { fontSize: number | null }) {
-        const docId = id;
-        await run(async () => {
-            await sticky.service.update(docId, patch);
-            if (note?.id === docId) note = { ...note, ...patch };
+    function updatePreference(patch: Preference) {
+        if (busy || !isSticky) return Promise.resolve();
+        const edit = { id, patch };
+        const service = sticky.service;
+        error = "";
+        pendingPreferences = [...pendingPreferences, edit];
+        saving = saving.then(async () => {
+            try {
+                await service.update(edit.id, patch);
+                if (savedNote?.id === edit.id) savedNote = { ...savedNote, ...patch };
+            } catch (e) {
+                if (id === edit.id) error = readThrownMessage(e, t("sticky.failed"));
+            } finally {
+                pendingPreferences = pendingPreferences.filter((pending) => pending !== edit);
+            }
         });
+        return saving;
     }
     async function chooseCompanion(companion?: Companion) {
         let closed = false;
@@ -301,16 +325,16 @@
         confirmDialog({ title: t(documentToo ? "sticky.deleteDocument" : "sticky.detach"), content: deleteConfirmation(title, descendants),
             confirm: () => { void run(async () => {
                 if (descendants !== undefined) { await sticky.service.remove(id, descendants); sticky.windows.close(id); onClose(); }
-                else { await sticky.service.detach(id); note = await sticky.service.readFloating(id); }
+                else { await sticky.service.detach(id); savedNote = await sticky.service.readFloating(id); }
             }); } });
     }
     async function makeSticky() {
         await sticky.service.makeSticky(id);
-        note = await sticky.service.readFloating(id);
+        savedNote = await sticky.service.readFloating(id);
     }
     function pin() { void run(() => { const next = !pinned; sticky.windows.pin(id, next); pinned = next; }); }
     function dock() { void run(() => desktop ? sticky.windows.dockSurface(id, "desktop") : onDock?.()); }
-    function favorite() { return run(() => sticky.service.update(id, { managerPinned: !note?.managerPinned })); }
+    function favorite() { return updatePreference({ managerPinned: !note?.managerPinned }); }
     function reset() { return run(() => resetSize?.()); }
     function openDocument(event?: DocumentOpenModifiers) { return runAfterEdits(() => sticky.windows.openDocument(id, event)); }
     function changeRestore(value: RestoreOverride) {
@@ -479,7 +503,7 @@
         {#if popup === "appearance" && note && isSticky}
             <div class="sn-note__popup sn-note__appearance-popup" style:--appearance-anchor={`${appearanceOffset}px`} id={`${popupId}-appearance`} role="group" aria-label={t("sticky.appearance")} bind:this={popupPanel}>
                 <NoteAppearance bind:tab={appearanceTab} color={note.color} size={note.fontSize} defaultSize={device.stickyFontSize}
-                    disabled={busy} oncolor={(color) => setAppearance({ color })} onsize={(fontSize) => setAppearance({ fontSize })} />
+                    disabled={busy} oncolor={(color) => updatePreference({ color })} onsize={(fontSize) => updatePreference({ fontSize })} />
             </div>
         {:else if popup === "companion" && note && isSticky}
             <div class="sn-note__popup sn-note__companion-popup" role="group" aria-label={t("sticky.companion")} bind:this={popupPanel}>
@@ -672,6 +696,7 @@
     .sn-note__star[aria-pressed="true"], .sn-note__pin[aria-pressed="true"] { color: var(--sticky-paper-accent, var(--b3-theme-primary)); }
     .sn-note__star[aria-pressed="true"] svg { fill: currentColor; }
     .sn-note__popup {
+        -webkit-app-region: no-drag;
         position: absolute;
         inset-block-start: calc(100% + 4px);
         box-sizing: border-box;

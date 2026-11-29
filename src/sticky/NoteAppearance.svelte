@@ -27,10 +27,11 @@
         (event.currentTarget as HTMLElement).ownerDocument.getElementById(`${uid}-${next}`)?.focus();
     }
 
-    async function commitSize(value: number | null, event: Event | null) {
+    function commitSize(value: number | null, event: Event | null) {
         const input = event?.currentTarget as HTMLInputElement | undefined;
-        if (value !== null) await onsize(stickyFontSize(value, effectiveSize));
-        if (input) input.value = String(effectiveSize);
+        const normalized = stickyFontSize(value, effectiveSize);
+        if (input) input.value = String(normalized);
+        if (value !== null) void onsize(normalized);
     }
 </script>
 

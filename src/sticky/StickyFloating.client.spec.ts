@@ -279,6 +279,48 @@ describe("floating note actions", () => {
 });
 
 describe("floating note refresh", () => {
+    it("keeps focus and the latest font size through a slow favorite write, a refresh and a failed size change", async () => {
+        const view = fixture(true);
+        await settle();
+        let finishFavorite: () => void;
+        let failSize: (error: Error) => void;
+        view.service.update.mockImplementationOnce(() => new Promise<void>((resolve) => { finishFavorite = resolve; }))
+            .mockResolvedValueOnce(undefined)
+            .mockImplementationOnce(() => new Promise<void>((_, reject) => { failSize = reject; }));
+        const star = view.button("sticky.star")!;
+        star.click();
+        await settle();
+        expect(star.getAttribute("aria-pressed")).toBe("true");
+        expect(view.button("sticky.appearance")!.disabled).toBe(false);
+        view.button("sticky.appearance")!.click();
+        await settle();
+        view.button("sticky.noteMenu.font")!.click();
+        const increase = view.button("sticky.increaseSize")!;
+        increase.focus();
+        increase.click(); flushSync();
+        increase.click(); flushSync();
+        const surface = view.target.querySelector("section")!;
+        expect(surface.style.getPropertyValue("--sticky-font-size")).toBe("27px");
+        view.change({ title: "Updated elsewhere" });
+        await settle();
+        expect(surface.style.getPropertyValue("--sticky-font-size")).toBe("27px");
+        expect(star.getAttribute("aria-pressed")).toBe("true");
+        expect(view.service.update.mock.calls).toEqual([[id, { managerPinned: true }]]);
+        finishFavorite();
+        await settle();
+        expect(view.service.update.mock.calls.slice(1)).toEqual([[id, { fontSize: 26 }], [id, { fontSize: 27 }]]);
+        expect(surface.style.getPropertyValue("--sticky-font-size")).toBe("27px");
+        failSize(new Error("Save failed"));
+        await settle();
+        expect(surface.style.getPropertyValue("--sticky-font-size")).toBe("26px");
+        expect(view.target.querySelector('[role="alert"]')?.textContent).toContain("Save failed");
+        expect(document.activeElement).toBe(increase);
+        view.button("sticky.color")!.click(); flushSync();
+        expect(view.button("sticky.color")?.getAttribute("aria-selected")).toBe("true");
+        expect(editors).toHaveLength(1);
+        expect(editors[0].destroy).not.toHaveBeenCalled();
+    });
+
     it("isolates window changes from document reads and exposes metadata and tags in the footer", async () => {
         const view = fixture(true, { floating: true }); await settle();
         const editor = view.target.querySelector(".sn-sticky__editor");

@@ -104,6 +104,10 @@
     .sn-note__header[data-native="true"] :is(.sn-note__drag-area, .sn-note__chrome) { -webkit-app-region: no-drag; }
     .sn-sticky__editor [contenteditable] { caret-color: transparent; }
 }
+.sn-sticky:has(.sn-note__header > .sn-note__popup) {
+    .sn-note__chrome[data-native="true"] { -webkit-app-region: no-drag; }
+    .sn-sticky__editor [contenteditable] { caret-color: transparent; }
+}
 .sn-sticky__error { color: var(--b3-theme-error); padding: 8px; overflow-wrap: anywhere; }
 .sn-sticky__loading { display: grid; flex: 1; place-items: center; color: inherit; opacity: .65; font-size: 12px; }
 // Management cards share the native sticky palette. The quick picker keeps its compact list layout.
