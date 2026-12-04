@@ -44,9 +44,9 @@
     let captionWidth = $state(0);
     let shortcutsWidth = $state(0);
     const toolbarButtonWidth = 24;
-    const captionDragWidth = 28;
+    // “更多”和吸附之间的剩余空间可用于拖动，标题行也可拖动。
     const toolbarCompact = $derived(captionWidth > 0 && shortcutsWidth > 0
-        && shortcutsWidth + toolbarButtonWidth + captionDragWidth > captionWidth);
+        && shortcutsWidth + toolbarButtonWidth > captionWidth);
     type Preference = { color: StickyColor } | { fontSize: number | null } | { managerPinned: boolean };
     let savedNote = $state.raw<StickyNote>();
     let pendingPreferences = $state.raw<{ id: string; patch: Preference }[]>([]);
@@ -575,15 +575,10 @@
         background: var(--sticky-paper, var(--sticky-color));
         color: var(--sticky-paper-ink, var(--sticky-ink));
     }
-    .sn-sticky :global(.sn-sticky__editor) {
-        --sticky-color: var(--sticky-paper, var(--b3-theme-background));
-        --sticky-ink: var(--sticky-paper-ink, var(--b3-theme-on-background));
-    }
     .sn-note__canvas { display:flex; flex:1; min-height:0; position:relative; isolation:isolate; overflow:hidden; }
     .sn-note__watermark { position:absolute; right:8px; bottom:6px; width:min(28%, 92px); height:min(38%, 96px);
         object-fit:contain; object-position:bottom right; opacity:.12; pointer-events:none; user-select:none; }
-    .sn-note__watermark + :global(.sn-sticky__editor) { position:relative; }
-    .sn-note__watermark + :global(.sn-sticky__editor :is(.protyle, .protyle-content, .protyle-wysiwyg)) { background-color:transparent !important; }
+    .sn-note__watermark + :global(.sn-sticky__editor) { position:relative; --sticky-editor-background: transparent; }
     @media (forced-colors:active) { .sn-note__watermark { display:none; } }
     .sn-note__header {
         --sn-note-caption-start: 7px;
@@ -648,7 +643,7 @@
         -webkit-app-region: no-drag;
     }
     .sn-note__shortcut-items { width: max-content; }
-    .sn-note__shortcut-items, .sn-note__tools { gap: 2px; }
+    .sn-note__shortcut-items, .sn-note__tools { gap: 1px; }
     .sn-note__shortcut-items:has(button) { padding-inline-end: 2px; }
     .sn-note__shortcuts[inert] {
         /* Keep the full shortcut width measurable while the toolbar is collapsed. */
@@ -657,7 +652,7 @@
         visibility: hidden;
     }
     .sn-note__tools:empty { display: none; }
-    .sn-note__tools-divider { display: none; width: 1px; height: 13px; margin-inline: 3px; background: var(--sticky-paper-line, var(--b3-border-color)); }
+    .sn-note__tools-divider { display: none; width: 1px; height: 13px; margin-inline: 1px; background: var(--sticky-paper-line, var(--b3-border-color)); }
     .sn-note__shortcut-items:where(:has(.sn-note__tools--appearance button):has(.sn-note__tools--document button)) .sn-note__tools-divider { display: block; }
     .sn-note__tools .sn-sticky__icon { flex-basis: var(--sn-note-tool-width); width: var(--sn-note-tool-width); height: 27px; }
     .sn-note__tools .sn-sticky__icon[aria-expanded="true"] { background: var(--sticky-paper-hover, var(--sticky-heading-color)); opacity: 1; }

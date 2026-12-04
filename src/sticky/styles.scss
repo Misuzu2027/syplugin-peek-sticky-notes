@@ -81,7 +81,11 @@
     flex: 1; min-height: 0; min-width: 0; overflow: hidden;
     .protyle { height: 100%; width: 100%; min-height: 0; min-width: 0; max-width: 100%; box-sizing: border-box; }
     .protyle-content { min-width: 0; }
-    .protyle, .protyle-content, .protyle-wysiwyg { background: var(--sticky-color) !important; color: var(--sticky-ink); }
+    // Protyle 将 .protyle 直接加在挂载元素上。
+    &.protyle, .protyle, .protyle-content, .protyle-wysiwyg {
+        background: var(--sticky-editor-background, var(--sticky-paper)) !important;
+        color: var(--sticky-paper-ink);
+    }
     .protyle-wysiwyg { min-width: 0; font-size: var(--sticky-font-size) !important; line-height: 1.625 !important; padding: 10px 12px 48px 40px !important; }
     .protyle-gutters button { padding-left: 1px !important; padding-right: 1px !important; }
     .protyle-toolbar {
